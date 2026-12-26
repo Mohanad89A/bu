@@ -1,4 +1,4 @@
-package com.wattmeter.app
+package com.example.wattmeter
 
 import android.content.Context
 import java.io.File

@@ -1,4 +1,4 @@
-package com.wattmeter.app
+package com.example.wattmeter
 
 import android.app.Notification
 import android.app.NotificationChannel
