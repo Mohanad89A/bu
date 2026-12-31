@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0C0F14"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:dividerPadding="10dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="RedPulse HUD"
+            android:textColor="#FFFFFF"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:text="External PUBG Overlay • Crosshair • Mini HUD • Edge Dock"
+            android:textColor="#9AA6B8"
+            android:textSize="12sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Crosshair Style"
+                android:textColor="#E2E8F0"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/spShape"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="6dp" />
+
+            <TextView
+                android:id="@+id/tvSize"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Size: 36"
+                android:textColor="#9AA6B8" />
+
+            <SeekBar
+                android:id="@+id/sbSize"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="90"
+                android:progress="36" />
+
+            <TextView
+                android:id="@+id/tvOffset"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Offset Y: 0"
+                android:textColor="#9AA6B8" />
+
+            <SeekBar
+                android:id="@+id/sbOffsetY"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="200"
+                android:progress="100" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/swMiniHud"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Mini HUD (Temp / Battery / Ping)"
+                android:textColor="#E2E8F0" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/swEdgeDock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Edge Dock (Quick Toggle)"
+                android:textColor="#E2E8F0" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/swHuntFilter"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Hunt Mode Filter (Tint)"
+                android:textColor="#E2E8F0" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/swLockBrightness"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Focus Lock (Max Brightness)"
+                android:textColor="#E2E8F0" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnStart"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:backgroundTint="#FF2A55"
+            android:text="Start HUD Overlay"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/btnStop"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="#232B38"
+            android:text="Stop HUD Overlay"
+            android:textColor="#E2E8F0" />
+
+        <Button
+            android:id="@+id/btnVpnSettings"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="#182232"
+            android:text="External VPN Settings"
+            android:textColor="#5CE1E6" />
+    </LinearLayout>
+</ScrollView>
