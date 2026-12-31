@@ -1,5 +1,6 @@
 package com.example.redpulsehud
 
+import android.app.NotificationManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -22,12 +23,20 @@ class MainActivity : AppCompatActivity() {
         val swMiniHud = findViewById<SwitchMaterial>(R.id.swMiniHud)
         val swEdgeDock = findViewById<SwitchMaterial>(R.id.swEdgeDock)
         val swHuntFilter = findViewById<SwitchMaterial>(R.id.swHuntFilter)
+        val swBlockNotif = findViewById<SwitchMaterial>(R.id.swBlockNotif)
         val swLockBrightness = findViewById<SwitchMaterial>(R.id.swLockBrightness)
 
         spShape.adapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_dropdown_item,
-            listOf("Crosshair (+)", "Dot (•)", "Circle (○)")
+            listOf(
+                "Plus (+)",
+                "Dot (•)",
+                "Circle (○)",
+                "T-Shape (⊤)",
+                "Brackets ([ ])",
+                "Diamond (◇)"
+            )
         )
 
         spShape.setSelection(OverlayPrefs.shape(this))
@@ -36,6 +45,7 @@ class MainActivity : AppCompatActivity() {
         swMiniHud.isChecked = OverlayPrefs.miniHud(this)
         swEdgeDock.isChecked = OverlayPrefs.edgeDock(this)
         swHuntFilter.isChecked = OverlayPrefs.huntFilter(this)
+        swBlockNotif.isChecked = OverlayPrefs.blockNotif(this)
         swLockBrightness.isChecked = OverlayPrefs.lockBrightness(this)
 
         tvSize.text = "Size: ${sbSize.progress}"
@@ -44,11 +54,25 @@ class MainActivity : AppCompatActivity() {
         sbSize.setOnSeekBarChangeListener(simpleSeek { tvSize.text = "Size: $it" })
         sbOffsetY.setOnSeekBarChangeListener(simpleSeek { tvOffset.text = "Offset Y: ${it - 100}" })
 
+        findViewById<Button>(R.id.btnDndPerm).setOnClickListener {
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+        }
+
         findViewById<Button>(R.id.btnStart).setOnClickListener {
             if (!Settings.canDrawOverlays(this)) {
                 startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
                 return@setOnClickListener
             }
+
+            if (swBlockNotif.isChecked) {
+                val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+                if (!nm.isNotificationPolicyAccessGranted) {
+                    Toast.makeText(this, "Grant DND permission to block notifications", Toast.LENGTH_SHORT).show()
+                    startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+                    return@setOnClickListener
+                }
+            }
+
             OverlayPrefs.save(
                 this,
                 spShape.selectedItemPosition,
@@ -57,10 +81,10 @@ class MainActivity : AppCompatActivity() {
                 swMiniHud.isChecked,
                 swEdgeDock.isChecked,
                 swHuntFilter.isChecked,
+                swBlockNotif.isChecked,
                 swLockBrightness.isChecked
             )
-            val intent = Intent(this, HudOverlayService::class.java)
-            startForegroundService(intent)
+            startForegroundService(Intent(this, HudOverlayService::class.java))
         }
 
         findViewById<Button>(R.id.btnStop).setOnClickListener {

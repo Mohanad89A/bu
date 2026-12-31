@@ -16,7 +16,10 @@ import kotlin.concurrent.thread
 class HudOverlayService : Service() {
 
     private lateinit var wm: WindowManager
-    private var crosshairView: View? = null
+    private lateinit var nm: NotificationManager
+    private var previousInterruptionFilter: Int? = null
+
+    private var crosshairView: CrosshairView? = null
     private var miniHudView: TextView? = null
     private var edgeDockView: TextView? = null
     private var huntFilterView: View? = null
@@ -33,20 +36,41 @@ class HudOverlayService : Service() {
     override fun onCreate() {
         super.onCreate()
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
+        nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+
         startForeground(101, buildNotification())
+        enableDndIfRequested()
         attachOverlays()
         if (OverlayPrefs.miniHud(this)) handler.post(telemetryRunnable)
     }
 
+    private fun enableDndIfRequested() {
+        if (!OverlayPrefs.blockNotif(this)) return
+        if (!nm.isNotificationPolicyAccessGranted) return
+        if (previousInterruptionFilter == null) {
+            previousInterruptionFilter = nm.currentInterruptionFilter
+        }
+        runCatching {
+            nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE)
+        }
+    }
+
+    private fun restoreDndIfNeeded() {
+        val prev = previousInterruptionFilter ?: return
+        if (nm.isNotificationPolicyAccessGranted) {
+            runCatching { nm.setInterruptionFilter(prev) }
+        }
+        previousInterruptionFilter = null
+    }
+
     private fun buildNotification(): Notification {
         val channelId = "redpulse_hud_channel"
-        val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         nm.createNotificationChannel(
             NotificationChannel(channelId, "RedPulse HUD", NotificationManager.IMPORTANCE_LOW)
         )
         return NotificationCompat.Builder(this, channelId)
             .setContentTitle("RedPulse HUD Active")
-            .setContentText("Overlay running")
+            .setContentText("Overlay & DND guard active")
             .setSmallIcon(android.R.drawable.ic_menu_compass)
             .setOngoing(true)
             .build()
@@ -123,8 +147,14 @@ class HudOverlayService : Service() {
                 setPadding(14, 24, 14, 24)
                 text = "HUD"
                 setOnClickListener {
+                    val nextShape = OverlayPrefs.shape(this@HudOverlayService) + 1
+                    OverlayPrefs.setShape(this@HudOverlayService, nextShape)
+                    crosshairView?.updateShape(OverlayPrefs.shape(this@HudOverlayService))
+                }
+                setOnLongClickListener {
                     crosshairVisible = !crosshairVisible
                     crosshairView?.visibility = if (crosshairVisible) View.VISIBLE else View.GONE
+                    true
                 }
             }
             wm.addView(edgeDockView, dockLp)
@@ -158,6 +188,7 @@ class HudOverlayService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
+        restoreDndIfNeeded()
         listOfNotNull(crosshairView, miniHudView, edgeDockView, huntFilterView).forEach {
             runCatching { wm.removeView(it) }
         }
@@ -166,11 +197,20 @@ class HudOverlayService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    private class CrosshairView(ctx: Context, private val shape: Int, private val size: Int) : View(ctx) {
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private class CrosshairView(ctx: Context, private var shape: Int, private val size: Int) : View(ctx) {
+        private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#00FF88")
             strokeWidth = 3.5f
             style = Paint.Style.STROKE
+        }
+        private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#00FF88")
+            style = Paint.Style.FILL
+        }
+
+        fun updateShape(newShape: Int) {
+            shape = newShape
+            invalidate()
         }
 
         override fun onDraw(canvas: Canvas) {
@@ -178,20 +218,40 @@ class HudOverlayService : Service() {
             val cy = height / 2f
             val r = size * 0.65f
             when (shape) {
-                1 -> {
-                    paint.style = Paint.Style.FILL
-                    canvas.drawCircle(cx, cy, 5f, paint)
-                }
+                1 -> canvas.drawCircle(cx, cy, 5f, fillPaint)
                 2 -> {
-                    canvas.drawCircle(cx, cy, r, paint)
-                    paint.style = Paint.Style.FILL
-                    canvas.drawCircle(cx, cy, 2.5f, paint)
+                    canvas.drawCircle(cx, cy, r, strokePaint)
+                    canvas.drawCircle(cx, cy, 2.5f, fillPaint)
+                }
+                3 -> {
+                    canvas.drawLine(cx - r, cy, cx + r, cy, strokePaint)
+                    canvas.drawLine(cx, cy, cx, cy + r, strokePaint)
+                }
+                4 -> {
+                    val gap = 10f
+                    canvas.drawLine(cx - r, cy - gap, cx - r, cy + gap, strokePaint)
+                    canvas.drawLine(cx - r, cy - gap, cx - r + 8f, cy - gap, strokePaint)
+                    canvas.drawLine(cx - r, cy + gap, cx - r + 8f, cy + gap, strokePaint)
+                    canvas.drawLine(cx + r, cy - gap, cx + r, cy + gap, strokePaint)
+                    canvas.drawLine(cx + r, cy - gap, cx + r - 8f, cy - gap, strokePaint)
+                    canvas.drawLine(cx + r, cy + gap, cx + r - 8f, cy + gap, strokePaint)
+                }
+                5 -> {
+                    val path = Path().apply {
+                        moveTo(cx, cy - r)
+                        lineTo(cx + r, cy)
+                        lineTo(cx, cy + r)
+                        lineTo(cx - r, cy)
+                        close()
+                    }
+                    canvas.drawPath(path, strokePaint)
+                    canvas.drawCircle(cx, cy, 2.5f, fillPaint)
                 }
                 else -> {
-                    canvas.drawLine(cx - r, cy, cx - 5f, cy, paint)
-                    canvas.drawLine(cx + 5f, cy, cx + r, cy, paint)
-                    canvas.drawLine(cx, cy - r, cx, cy - 5f, paint)
-                    canvas.drawLine(cx, cy + 5f, cx, cy + r, paint)
+                    canvas.drawLine(cx - r, cy, cx - 5f, cy, strokePaint)
+                    canvas.drawLine(cx + 5f, cy, cx + r, cy, strokePaint)
+                    canvas.drawLine(cx, cy - r, cx, cy - 5f, strokePaint)
+                    canvas.drawLine(cx, cy + 5f, cx, cy + r, strokePaint)
                 }
             }
         }

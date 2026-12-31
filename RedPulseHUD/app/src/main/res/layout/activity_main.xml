@@ -8,8 +8,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:dividerPadding="10dp">
+        android:orientation="vertical">
 
         <TextView
             android:layout_width="wrap_content"
@@ -23,7 +22,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="14dp"
-            android:text="External PUBG Overlay • Crosshair • Mini HUD • Edge Dock"
+            android:text="6 Reticles • Mini HUD • Edge Dock • DND Lock"
             android:textColor="#9AA6B8"
             android:textSize="12sp" />
 
@@ -38,7 +37,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Crosshair Style"
+                android:text="Reticle Style"
                 android:textColor="#E2E8F0"
                 android:textStyle="bold" />
 
@@ -100,7 +99,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="Edge Dock (Quick Toggle)"
+                android:text="Edge Dock (Cycle Reticle &amp; Toggle)"
                 android:textColor="#E2E8F0" />
 
             <com.google.android.material.switchmaterial.SwitchMaterial
@@ -111,10 +110,18 @@
                 android:textColor="#E2E8F0" />
 
             <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/swBlockNotif"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="Block Notifications (DND During Game)"
+                android:textColor="#E2E8F0" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
                 android:id="@+id/swLockBrightness"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Focus Lock (Max Brightness)"
+                android:text="Focus Lock (Save Preference)"
                 android:textColor="#E2E8F0" />
         </LinearLayout>
 
@@ -134,6 +141,15 @@
             android:backgroundTint="#232B38"
             android:text="Stop HUD Overlay"
             android:textColor="#E2E8F0" />
+
+        <Button
+            android:id="@+id/btnDndPerm"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="#281E38"
+            android:text="Grant DND Permission"
+            android:textColor="#F5B7FF" />
 
         <Button
             android:id="@+id/btnVpnSettings"
